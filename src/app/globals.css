@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+:root {
+  --background: #121212;
+  --surface: #1a1a1a;
+  --elevated: #171717;
+  --muted: #1a1a1a;
+  --muted-deep: #141414;
+  --border: #333333;
+  --border-subtle: #2a2a2a;
+  --primary: #ffffff;
+  --secondary: #888888;
+  --accent: #ff9f00;
+  --accent-bright: #fbbf24;
+  --accent-deep: #ea580c;
+  --accent-muted: #d97706;
+  --accent-glow: rgba(255, 159, 0, 0.35);
+  --accent-surface: rgba(255, 159, 0, 0.08);
+  --link: #fbbf24;
+  --text: #ffffff;
+  --text-muted: #888888;
+  --foreground: #ffffff;
+  --warning: #e7a66a;
+  --danger: #f87171;
+  --ring-offset: #121212;
+  --glass-border: #333333;
+  --glass-bg: rgba(26, 26, 26, 0.92);
+  --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.35);
+  --shadow-accent: 0 8px 28px rgba(255, 159, 0, 0.22);
+  --site-header-height: 5.75rem;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-text: var(--text);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-pulse-glow: pulse-glow 5s ease-in-out infinite;
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes shimmer-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--site-header-height);
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 40%, var(--surface));
+}
+
+.glass-panel {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+}
+
+.panel-surface {
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.panel-accent {
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent) 6%, var(--surface)) 0%,
+    var(--surface) 55%
+  );
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #ffffff 0%, #bdbdbd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gradient-text-accent {
+  background: linear-gradient(135deg, var(--accent-bright) 0%, var(--accent-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.grid-fade {
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 85%);
+}
+
+.noise-overlay {
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+a:not([class]) {
+  color: var(--link);
+}
+
+/* Shared surfaces — affiliate / package panel look site-wide */
+.ui-border {
+  border-color: var(--border);
+}
+
+.ui-accent-ring {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.ui-accent-glow {
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.ui-accent-soft-bg {
+  background: var(--accent-surface);
+}
+
+.ui-grid-lines {
+  background-image: linear-gradient(var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.nav-pill {
+  border: 1px solid transparent;
+}
+
+.nav-pill-active {
+  border-color: color-mix(in srgb, var(--accent-bright) 65%, transparent);
+}
+
+.page-section {
+  scroll-margin-top: var(--site-header-height);
+}
