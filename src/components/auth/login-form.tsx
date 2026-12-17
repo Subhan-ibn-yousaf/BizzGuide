@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,6 +69,7 @@ export function LoginForm({ className }: { className?: string }) {
   const searchParams = useSearchParams();
   const { status, error } = useAppSelector((s) => s.auth);
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(true);
   const [showUniqueKey, setShowUniqueKey] = useState(true);
 
@@ -89,7 +90,10 @@ export function LoginForm({ className }: { className?: string }) {
 
   const onSubmit = handleSubmit(async (values) => {
     setSubmitted(true);
+    setIsSubmitting(true);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     const result = await dispatch(login(values));
+    setIsSubmitting(false);
     if (login.fulfilled.match(result)) {
       const from = searchParams.get("from");
       const target =
@@ -98,7 +102,7 @@ export function LoginForm({ className }: { className?: string }) {
     }
   });
 
-  const loading = status === "loading" && submitted;
+  const loading = isSubmitting || (status === "loading" && submitted);
 
   return (
     <form
@@ -174,8 +178,19 @@ export function LoginForm({ className }: { className?: string }) {
           </p>
         ) : null}
 
-        <Button type="submit" variant="glow" className="w-full" disabled={loading}>
-          {loading ? "Verifying…" : "Guide open karo"}
+        <Button
+          type="submit"
+          variant="glow"
+          className="w-full"
+          disabled={loading}
+          aria-busy={loading}
+          aria-label={loading ? "Verifying login" : "Guide open karo"}
+        >
+          {loading ? (
+            <Loader2 className="h-5 w-5 animate-spin text-black/85" aria-hidden />
+          ) : (
+            "Guide open karo"
+          )}
         </Button>
       </div>
     </form>

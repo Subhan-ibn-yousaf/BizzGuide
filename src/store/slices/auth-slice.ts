@@ -1,4 +1,10 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import {
+  clearClientSession,
+  readClientSession,
+  saveClientSession,
+  verifyStaticCredentials,
+} from "@/lib/auth/client-auth";
 
 export type LoginCredentials = {
   email: string;
@@ -9,30 +15,21 @@ export type LoginCredentials = {
 export const login = createAsyncThunk(
   "auth/login",
   async (credentials: LoginCredentials, { rejectWithValue }) => {
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(credentials),
-    });
-    const data = (await res.json().catch(() => ({}))) as { error?: string; email?: string };
-    if (!res.ok) {
-      return rejectWithValue(data.error ?? "Login failed");
+    const { email, password, uniqueKey } = credentials;
+    if (!verifyStaticCredentials(email, password, uniqueKey)) {
+      return rejectWithValue("Galat email, password ya unique key.");
     }
-    return { email: data.email ?? credentials.email };
+    saveClientSession({ email, password, uniqueKey });
+    return { email: email.trim().toLowerCase() };
   }
 );
 
-export const fetchSession = createAsyncThunk("auth/fetchSession", async (_, { rejectWithValue }) => {
-  const res = await fetch("/api/auth/session", { credentials: "include" });
-  if (!res.ok) {
-    return rejectWithValue("Could not verify session");
-  }
-  const data = (await res.json()) as { authenticated: boolean; email: string | null };
-  return data;
+export const fetchSession = createAsyncThunk("auth/fetchSession", async () => {
+  return readClientSession();
 });
 
 export const logout = createAsyncThunk("auth/logout", async () => {
-  await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+  clearClientSession();
 });
 
 type AuthState = {
@@ -69,6 +66,7 @@ const authSlice = createSlice({
         state.status = "succeeded";
         state.isAuthenticated = true;
         state.email = action.payload.email;
+        state.sessionChecked = true;
         state.error = null;
       })
       .addCase(login.rejected, (state, action) => {
@@ -96,6 +94,7 @@ const authSlice = createSlice({
         state.email = null;
         state.status = "idle";
         state.error = null;
+        state.sessionChecked = true;
       });
   },
 });

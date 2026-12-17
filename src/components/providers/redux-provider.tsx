@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { Provider } from "react-redux";
 import { makeStore } from "@/store";
+import { AuthGate } from "@/components/auth/auth-gate";
 import { AuthSessionSync } from "@/components/auth/auth-session-sync";
 
 export function ReduxProvider({ children }: { children: React.ReactNode }) {
@@ -14,7 +15,7 @@ export function ReduxProvider({ children }: { children: React.ReactNode }) {
   return (
     <Provider store={storeRef.current}>
       <AuthSessionSync />
-      {children}
+      <AuthGate>{children}</AuthGate>
     </Provider>
   );
 }

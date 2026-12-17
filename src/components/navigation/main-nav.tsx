@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { siteContainer } from "@/lib/layout";
 import { measureSiteHeaderHeight, scrollToSiteSection } from "@/lib/nav-scroll";
+import { UserNavMenu } from "@/components/navigation/user-nav-menu";
 
 const links = [
   { id: "home", label: "Home" },
@@ -133,9 +134,7 @@ export function MainNav() {
             })}
           </nav>
 
-          <div aria-hidden className="hidden justify-self-end sm:block">
-            <span className="inline-flex h-9 w-[7.25rem] items-center opacity-0">BizGuide</span>
-          </div>
+          <UserNavMenu />
         </div>
       </div>
     </header>
