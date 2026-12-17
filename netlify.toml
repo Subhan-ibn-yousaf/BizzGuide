@@ -1,0 +1,9 @@
+# Next.js App Router — do not set publish to `public` or `out` (unless you add `output: "export"`).
+[build]
+  command = "npm install --legacy-peer-deps && npm run build"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
