@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <MainNav />
-      <main className="flex-1 snap-y snap-proximity">{children}</main>
+      <main className="min-w-0 flex-1 snap-y snap-proximity overflow-x-clip">{children}</main>
       <SiteFooter />
       <BackToTop />
     </>

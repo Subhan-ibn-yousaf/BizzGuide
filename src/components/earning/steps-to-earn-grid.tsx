@@ -32,9 +32,11 @@ export function StepsToEarnGrid() {
   return (
     <div className="mt-14">
       <div className="flex justify-center">
-        <p className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/80 px-4 py-2 text-xs text-[var(--text-muted)]">
-          <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_10px_var(--accent-glow)]" />
-          <span className="font-semibold text-white">4 phases</span>
+        <p className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-border bg-muted/80 px-4 py-2 text-center text-xs text-[var(--text-muted)]">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-accent shadow-[0_0_10px_var(--accent-glow)]" />
+            <span className="font-semibold text-white">4 phases</span>
+          </span>
           <span className="text-[var(--text-muted)]">Learn → Teach → Jobs → Affiliate</span>
         </p>
       </div>

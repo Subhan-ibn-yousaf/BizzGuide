@@ -8,7 +8,7 @@ import { Separator } from "@/components/ui/separator";
 
 export function HeroProfileStrip() {
   return (
-    <div className="panel-accent rounded-2xl border p-4 sm:p-6">
+    <div className="panel-accent min-w-0 overflow-hidden rounded-2xl border p-4 sm:p-6">
       <div className="flex min-w-0 items-start gap-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--accent-bright)] to-[var(--accent-deep)] text-base font-bold text-black shadow-[var(--shadow-accent)] sm:h-14 sm:w-14 sm:rounded-2xl sm:text-lg">
           {guideProfile.initials}
@@ -34,7 +34,7 @@ export function HeroProfileStrip() {
         Hope for the best — start with Bismillah
       </p>
 
-      <p className="mt-4 text-sm font-semibold leading-relaxed text-white sm:text-base">
+      <p className="mt-4 break-words text-sm font-semibold leading-relaxed text-white sm:text-base">
         {mentorIntro.greeting}
       </p>
 

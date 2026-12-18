@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { siteContainer } from "@/lib/layout";
 import { measureSiteHeaderHeight, scrollToSiteSection } from "@/lib/nav-scroll";
 import { UserNavMenu } from "@/components/navigation/user-nav-menu";
+import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const links = [
   { id: "home", label: "Home" },
@@ -45,14 +47,57 @@ function detectSection(): SectionId {
   return fallback;
 }
 
+function NavLink({
+  link,
+  active,
+  onNavigate,
+  className,
+}: {
+  link: (typeof links)[number];
+  active: boolean;
+  onNavigate: (id: SectionId) => void;
+  className?: string;
+}) {
+  return (
+    <a
+      href={`/#${link.id}`}
+      aria-current={active ? "true" : undefined}
+      onClick={(e) => {
+        e.preventDefault();
+        onNavigate(link.id);
+      }}
+      className={className}
+    >
+      {link.label}
+    </a>
+  );
+}
+
+const navLinkClass = (active: boolean) =>
+  cn(
+    "nav-pill rounded-full px-3.5 py-2 text-sm font-semibold transition-all duration-200",
+    active
+      ? "nav-pill-active bg-gradient-to-r from-[var(--accent-bright)] to-[var(--accent-deep)] text-black shadow-[var(--shadow-accent)]"
+      : "text-[var(--text-muted)] hover:bg-elevated hover:text-white"
+  );
+
 export function MainNav() {
   const [activeId, setActiveId] = useState<SectionId>("home");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const goTo = useCallback((id: SectionId) => {
     setActiveId(id);
     scrollToSiteSection(id);
     window.history.replaceState(null, "", id === "home" ? "/#home" : `/#${id}`);
   }, []);
+
+  const goToFromMobile = useCallback(
+    (id: SectionId) => {
+      setMobileOpen(false);
+      goTo(id);
+    },
+    [goTo]
+  );
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -92,7 +137,7 @@ export function MainNav() {
       className="sticky top-0 z-50 border-b border-border/70 bg-background/95 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl"
     >
       <div className={cn(siteContainer, "py-3 sm:py-4")}>
-        <div className="panel-surface grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-2xl bg-surface px-3 sm:px-4">
+        <div className="panel-surface relative flex h-14 min-w-0 items-center gap-2 rounded-2xl bg-surface px-3 sm:px-4">
           <Link
             href="/#home"
             onClick={(e) => {
@@ -101,7 +146,7 @@ export function MainNav() {
                 goTo("home");
               }
             }}
-            className="flex items-center gap-2.5 justify-self-start font-bold text-white"
+            className="flex shrink-0 items-center gap-2.5 font-bold text-white"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--accent-bright)] to-[var(--accent-deep)] text-sm font-bold text-black shadow-[var(--shadow-accent)]">
               BG
@@ -109,32 +154,53 @@ export function MainNav() {
             <span className="hidden sm:inline">BizGuide</span>
           </Link>
 
-          <nav className="flex items-center justify-center gap-1 sm:gap-1.5" aria-label="Main">
-            {links.map((link) => {
-              const active = activeId === link.id;
-              return (
-                <a
-                  key={link.id}
-                  href={`/#${link.id}`}
-                  aria-current={active ? "true" : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    goTo(link.id);
-                  }}
-                  className={cn(
-                    "nav-pill whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-all duration-200 sm:px-4",
-                    active
-                      ? "nav-pill-active bg-gradient-to-r from-[var(--accent-bright)] to-[var(--accent-deep)] text-black shadow-[var(--shadow-accent)]"
-                      : "text-[var(--text-muted)] hover:bg-elevated hover:text-white"
-                  )}
-                >
-                  {link.label}
-                </a>
-              );
-            })}
+          <nav
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex lg:gap-1.5"
+            aria-label="Main"
+          >
+            {links.map((link) => (
+              <NavLink
+                key={link.id}
+                link={link}
+                active={activeId === link.id}
+                onNavigate={goTo}
+                className={cn(navLinkClass(activeId === link.id), "whitespace-nowrap px-4")}
+              />
+            ))}
           </nav>
 
-          <UserNavMenu />
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger asChild>
+                <button
+                  type="button"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-elevated/80 text-white transition-colors hover:bg-elevated lg:hidden"
+                  aria-label="Open menu"
+                >
+                  <Menu className="h-5 w-5" />
+                </button>
+              </SheetTrigger>
+              <SheetContent className="!w-[80%] !max-w-[80%] border-border bg-surface">
+                <p className="pr-10 text-lg font-bold text-white">Menu</p>
+                <nav className="mt-6 flex flex-col gap-2" aria-label="Main mobile">
+                  {links.map((link) => (
+                    <SheetClose asChild key={link.id}>
+                      <NavLink
+                        link={link}
+                        active={activeId === link.id}
+                        onNavigate={goToFromMobile}
+                        className={cn(
+                          navLinkClass(activeId === link.id),
+                          "block w-full px-4 py-3 text-base"
+                        )}
+                      />
+                    </SheetClose>
+                  ))}
+                </nav>
+              </SheetContent>
+            </Sheet>
+            <UserNavMenu />
+          </div>
         </div>
       </div>
     </header>
