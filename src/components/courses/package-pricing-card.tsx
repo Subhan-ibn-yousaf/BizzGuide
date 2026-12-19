@@ -74,7 +74,7 @@ export function PackagePricingCard({
       {course.statedProfitPkr != null && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-elevated px-3 py-2.5">
           <p className="text-xs text-[var(--text-muted)]">
-            Stated profit{" "}
+            Profit in single lead{" "}
             <span className="font-bold text-white">{formatPkr(course.statedProfitPkr)}</span>
           </p>
           <Badge variant="guaranteed" className="text-[10px]">

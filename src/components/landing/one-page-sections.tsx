@@ -31,7 +31,7 @@ export function OnePageSections() {
         <InvestmentMotivationSection />
       </SectionShell>
 
-      <SectionShell className="py-16 md:py-20">
+      <SectionShell id="sawalat" className="py-16 md:py-20">
         <LandingFaqSection />
       </SectionShell>
 

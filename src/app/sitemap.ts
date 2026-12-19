@@ -11,6 +11,7 @@ const staticRoutes = [
   "/earning-model",
   "/pricing",
   "/faq",
+  "/sawalat",
   "/contact",
   "/privacy",
   "/terms",

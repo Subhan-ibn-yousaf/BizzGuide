@@ -60,7 +60,7 @@ export function CourseDetail({ course }: { course: CoursePackage }) {
               {course.statedProfitPkr != null && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-elevated p-3">
                   <p className="text-xs text-[var(--text-muted)]">
-                    Stated profit{" "}
+                    Profit in single lead{" "}
                     <span className="font-bold text-white">{formatPkr(course.statedProfitPkr)}</span>
                   </p>
                   <Badge variant="guaranteed" className="text-[10px]">

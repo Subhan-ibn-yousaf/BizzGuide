@@ -1,13 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { siteContainer } from "@/lib/layout";
-import { measureSiteHeaderHeight, scrollToSiteSection } from "@/lib/nav-scroll";
+import {
+  measureSiteHeaderHeight,
+  MOBILE_NAV_SHEET_CLOSE_MS,
+  prefersInstantSectionScroll,
+  scrollToSiteSection,
+  scrollToSiteSectionWithRetry,
+  syncSiteHeaderHeightVar,
+} from "@/lib/nav-scroll";
 import { UserNavMenu } from "@/components/navigation/user-nav-menu";
-import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const links = [
   { id: "home", label: "Home" },
@@ -82,19 +90,51 @@ const navLinkClass = (active: boolean) =>
   );
 
 export function MainNav() {
+  const pathname = usePathname();
+  const router = useRouter();
   const [activeId, setActiveId] = useState<SectionId>("home");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileNavTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const goTo = useCallback((id: SectionId) => {
-    setActiveId(id);
-    scrollToSiteSection(id);
-    window.history.replaceState(null, "", id === "home" ? "/#home" : `/#${id}`);
+  const hashFor = useCallback((id: SectionId) => (id === "home" ? "/#home" : `/#${id}`), []);
+
+  const scrollHomeSection = useCallback((id: SectionId, behavior?: ScrollBehavior) => {
+    const resolved =
+      behavior ?? (prefersInstantSectionScroll() ? "auto" : "smooth");
+    scrollToSiteSectionWithRetry(id, resolved);
   }, []);
+
+  const goTo = useCallback(
+    (id: SectionId, options?: { behavior?: ScrollBehavior; fromMobile?: boolean }) => {
+      const behavior =
+        options?.behavior ?? (options?.fromMobile || prefersInstantSectionScroll() ? "auto" : "smooth");
+      setActiveId(id);
+      const targetHash = hashFor(id);
+
+      const runScroll = () => {
+        if (pathname !== "/") {
+          router.push(targetHash);
+          return;
+        }
+        scrollHomeSection(id, behavior);
+        window.history.replaceState(null, "", targetHash);
+      };
+
+      if (options?.fromMobile) {
+        setMobileOpen(false);
+        if (mobileNavTimerRef.current) clearTimeout(mobileNavTimerRef.current);
+        mobileNavTimerRef.current = setTimeout(runScroll, MOBILE_NAV_SHEET_CLOSE_MS);
+        return;
+      }
+
+      runScroll();
+    },
+    [hashFor, pathname, router, scrollHomeSection]
+  );
 
   const goToFromMobile = useCallback(
     (id: SectionId) => {
-      setMobileOpen(false);
-      goTo(id);
+      goTo(id, { fromMobile: true });
     },
     [goTo]
   );
@@ -119,15 +159,36 @@ export function MainNav() {
       });
     };
 
+    syncSiteHeaderHeightVar();
     syncFromHash();
     onScroll();
+    const onResize = () => {
+      syncSiteHeaderHeightVar();
+      onScroll();
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("hashchange", syncFromHash);
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("hashchange", syncFromHash);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const raw = window.location.hash.replace("#", "");
+    if (!links.some((l) => l.id === raw)) return;
+    const sectionId = raw as SectionId;
+    setActiveId(sectionId);
+    const t = window.setTimeout(() => scrollHomeSection(sectionId, "auto"), 80);
+    return () => window.clearTimeout(t);
+  }, [pathname, scrollHomeSection]);
+
+  useEffect(() => {
+    return () => {
+      if (mobileNavTimerRef.current) clearTimeout(mobileNavTimerRef.current);
     };
   }, []);
 
@@ -184,17 +245,16 @@ export function MainNav() {
                 <p className="pr-10 text-lg font-bold text-white">Menu</p>
                 <nav className="mt-6 flex flex-col gap-2" aria-label="Main mobile">
                   {links.map((link) => (
-                    <SheetClose asChild key={link.id}>
-                      <NavLink
-                        link={link}
-                        active={activeId === link.id}
-                        onNavigate={goToFromMobile}
-                        className={cn(
-                          navLinkClass(activeId === link.id),
-                          "block w-full px-4 py-3 text-base"
-                        )}
-                      />
-                    </SheetClose>
+                    <NavLink
+                      key={link.id}
+                      link={link}
+                      active={activeId === link.id}
+                      onNavigate={goToFromMobile}
+                      className={cn(
+                        navLinkClass(activeId === link.id),
+                        "block w-full px-4 py-3 text-base"
+                      )}
+                    />
                   ))}
                 </nav>
               </SheetContent>
